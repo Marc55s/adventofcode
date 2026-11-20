@@ -3,3 +3,5 @@ Python/2024/__pycache__/
 examples/
 Rust/target
 Rust/*/puzzles/
+puzzles/
+.direnv

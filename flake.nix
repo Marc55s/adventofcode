@@ -13,17 +13,39 @@
     };
   };
 
-  outputs = { self, nixpkgs, treefmt-nix, rust-overlay }:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      treefmt-nix,
+      rust-overlay,
+    }:
     let
       overlays = [ rust-overlay.overlays.default ];
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit overlays system; };
       rustVersion = pkgs.rust-bin.stable.latest.default;
-      
-      llvm = pkgs.llvmPackages; 
-    in {
+      llvm = pkgs.llvmPackages;
+      hsPkgs = pkgs.haskellPackages;
+      ghc = hsPkgs.ghcWithPackages (
+        ps: with ps; [
+          containers
+          unordered-containers
+          vector
+          split
+          megaparsec
+          parsec
+          text
+          mtl
+          transformers
+          random
+          haskell-language-server
+        ]
+      );
+    in
+    {
       devShells.${system}.default = pkgs.mkShell {
-        
+
         # --- STATIC ENV VARIABLES ---
         Z3_SYS_Z3_HEADER = "${pkgs.lib.getDev pkgs.z3}/include/z3.h";
         Z3_LIBRARY_PATH_OVERRIDE = "${pkgs.lib.getLib pkgs.z3}/lib";
@@ -39,7 +61,10 @@
           )"
         '';
 
-        buildInputs = [ pkgs.z3 llvm.libclang ];
+        buildInputs = [
+          pkgs.z3
+          llvm.libclang
+        ];
 
         nativeBuildInputs = with pkgs; [
           pkg-config
@@ -51,14 +76,14 @@
           python311Packages.networkx
           python311Packages.matplotlib
           python311Packages.scipy
+          ghc
         ];
       };
 
-      formatter.${system} =
-        treefmt-nix.lib.mkWrapper nixpkgs.legacyPackages.${system} {
-          projectRootFile = "flake.nix";
-          programs.nixpkgs-fmt.enable = true;
-          programs.rustfmt.enable = true;
-        };
+      formatter.${system} = treefmt-nix.lib.mkWrapper nixpkgs.legacyPackages.${system} {
+        projectRootFile = "flake.nix";
+        programs.nixpkgs-fmt.enable = true;
+        programs.rustfmt.enable = true;
+      };
     };
 }
