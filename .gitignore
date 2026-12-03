@@ -5,3 +5,4 @@ Rust/target
 Rust/*/puzzles/
 puzzles/
 .direnv
+build/
