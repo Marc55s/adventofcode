@@ -40,6 +40,7 @@
           transformers
           random
           haskell-language-server
+          fgl
         ]
       );
     in
